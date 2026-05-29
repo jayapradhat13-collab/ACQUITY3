@@ -1,0 +1,38 @@
+<svg width="760" height="520" viewBox="0 0 760 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="760" height="520" rx="24" fill="#18212F"/>
+  <rect x="34" y="34" width="692" height="452" rx="18" fill="#223044"/>
+  <path d="M83 383C157 260 235 325 309 206C401 59 496 119 665 95" stroke="#2E9E82" stroke-width="6" stroke-linecap="round"/>
+  <path d="M83 414C173 311 240 377 330 292C442 187 542 259 672 184" stroke="#D9A441" stroke-width="5" stroke-linecap="round"/>
+  <path d="M83 322C157 346 232 268 306 269C421 271 460 356 666 329" stroke="#E76F51" stroke-width="5" stroke-linecap="round"/>
+  <g opacity="0.22">
+    <path d="M97 74V450" stroke="#F7F4EF"/>
+    <path d="M224 74V450" stroke="#F7F4EF"/>
+    <path d="M351 74V450" stroke="#F7F4EF"/>
+    <path d="M478 74V450" stroke="#F7F4EF"/>
+    <path d="M605 74V450" stroke="#F7F4EF"/>
+    <path d="M61 124H700" stroke="#F7F4EF"/>
+    <path d="M61 214H700" stroke="#F7F4EF"/>
+    <path d="M61 304H700" stroke="#F7F4EF"/>
+    <path d="M61 394H700" stroke="#F7F4EF"/>
+  </g>
+  <g>
+    <rect x="95" y="92" width="148" height="74" rx="12" fill="#F7F4EF"/>
+    <text x="118" y="123" fill="#18212F" font-family="Arial" font-size="18" font-weight="700">Demand</text>
+    <text x="118" y="147" fill="#526072" font-family="Arial" font-size="15">Elasticity model</text>
+  </g>
+  <g>
+    <rect x="306" y="210" width="164" height="84" rx="12" fill="#F7F4EF"/>
+    <text x="331" y="243" fill="#18212F" font-family="Arial" font-size="18" font-weight="700">Optimizer</text>
+    <text x="331" y="268" fill="#526072" font-family="Arial" font-size="15">Price + inventory</text>
+  </g>
+  <g>
+    <rect x="516" y="340" width="144" height="72" rx="12" fill="#F7F4EF"/>
+    <text x="539" y="370" fill="#18212F" font-family="Arial" font-size="18" font-weight="700">Feedback</text>
+    <text x="539" y="394" fill="#526072" font-family="Arial" font-size="15">Market signals</text>
+  </g>
+  <circle cx="95" cy="383" r="10" fill="#2E9E82"/>
+  <circle cx="309" cy="206" r="10" fill="#2E9E82"/>
+  <circle cx="665" cy="95" r="10" fill="#2E9E82"/>
+  <circle cx="330" cy="292" r="9" fill="#D9A441"/>
+  <circle cx="666" cy="329" r="9" fill="#E76F51"/>
+</svg>

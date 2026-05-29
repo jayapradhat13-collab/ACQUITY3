@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACUITY Decision Command</title>
+    <link rel="icon" href="/static/assets/acuity-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/css/styles.css?v=20260528e">
+    <script defer src="/static/js/api.js?v=20260528e"></script>
+    <script defer src="/static/js/charts.js?v=20260528e"></script>
+    <script defer src="/static/js/app.js?v=20260528e"></script>
+  </head>
+  <body>
+    <div class="login-shell" id="loginView">
+      <section class="login-panel">
+        <img class="brand-mark" src="/static/assets/acuity-mark.svg" alt="ACUITY">
+        <div>
+          <p class="eyebrow">AI + Operations Research</p>
+          <h1>ACUITY</h1>
+          <p class="login-copy">Decision intelligence for pricing, inventory, and competitive markets.</p>
+        </div>
+        <div class="auth-switch" id="authSwitch" aria-label="Authentication mode">
+          <button class="is-active" data-auth-mode="login" type="button">Login</button>
+          <button data-auth-mode="signup" type="button">Create account</button>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label>
+            Email
+            <input id="email" name="email" type="email" autocomplete="username" value="admin@acuity.local" required>
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" autocomplete="current-password" value="ChangeMe!123" required>
+          </label>
+          <button type="submit" class="primary-action">Enter command center</button>
+          <p class="form-message" id="loginMessage" role="alert"></p>
+        </form>
+        <form id="signupForm" class="login-form is-hidden">
+          <label>
+            Full name
+            <input name="fullName" type="text" autocomplete="name" required>
+          </label>
+          <label>
+            Email
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>
+            Password
+            <input name="password" type="password" autocomplete="new-password" minlength="10" required>
+          </label>
+          <button type="submit" class="primary-action">Create account</button>
+          <p class="form-message" id="signupMessage" role="alert"></p>
+        </form>
+      </section>
+      <aside class="login-visual">
+        <img src="/static/assets/decision-network.svg" alt="Pricing and inventory decision network">
+        <div class="visual-strip">
+          <span>Forecast</span>
+          <span>Optimize</span>
+          <span>Adapt</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="app-shell is-hidden" id="appShell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/static/assets/acuity-mark.svg" alt="ACUITY">
+          <div>
+            <strong>ACUITY</strong>
+            <span id="userLabel">Decision Command</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="segmented" id="strategyControl" aria-label="Strategy">
+            <button data-strategy="balanced" class="is-active">Balanced</button>
+            <button data-strategy="growth">Growth</button>
+            <button data-strategy="margin">Margin</button>
+          </div>
+          <label class="risk-control">
+            <span>Risk</span>
+            <input id="riskTolerance" type="range" min="0" max="1" step="0.05" value="0.45">
+            <output id="riskValue">45%</output>
+          </label>
+          <button class="ghost-action" id="refreshButton" type="button">Refresh</button>
+          <button class="ghost-action" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <nav class="sidebar" aria-label="Sections">
+          <button class="nav-item is-active" data-view="commandView" type="button">Command Center</button>
+          <button class="nav-item" data-view="goodsView" type="button">Goods Pricing</button>
+          <button class="nav-item" data-view="productsView" type="button">Product Decisions</button>
+          <button class="nav-item" data-view="scenarioView" type="button">Scenario Lab</button>
+          <button class="nav-item" data-view="feedbackView" type="button">Feedback Loop</button>
+          <button class="nav-item" data-view="auditView" type="button">Audit</button>
+        </nav>
+
+        <section class="view is-active" id="commandView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live recommendations</p>
+              <h2>Command Center</h2>
+            </div>
+            <p class="timestamp" id="lastUpdated">Not loaded</p>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="analytics-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Demand Signal</h3>
+                <span>Observed units</span>
+              </div>
+              <canvas id="demandChart" height="260"></canvas>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Inventory Health</h3>
+                <span>Capacity utilization</span>
+              </div>
+              <canvas id="inventoryChart" height="260"></canvas>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>Prescriptive Decisions</h3>
+              <span id="decisionCount">0 SKUs</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Replenish</th>
+                    <th>Demand</th>
+                    <th>Profit</th>
+                    <th>Confidence</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="recommendationRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="goodsView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Freshness pricing</p>
+              <h2>Goods Pricing</h2>
+            </div>
+            <button class="ghost-action" id="reloadGoodsButton" type="button">Reload goods</button>
+          </div>
+
+          <div class="goods-layout">
+            <form class="panel goods-form" id="goodsForm">
+              <div class="panel-heading">
+                <h3>Add goods batch</h3>
+                <span>Market-aware pricing</span>
+              </div>
+              <label>
+                Goods type
+                <select name="goodsTypeId" id="goodsTypeSelect" required></select>
+              </label>
+              <label>
+                SKU
+                <input name="sku" maxlength="40" placeholder="MILK-1L-001" required>
+              </label>
+              <label>
+                Item name
+                <input name="name" maxlength="120" placeholder="Organic milk 1L" required>
+              </label>
+              <label>
+                Category
+                <input name="categoryName" maxlength="80" placeholder="Dairy" required>
+              </label>
+              <label>
+                Unit cost
+                <input name="unitCost" type="number" min="0" step="0.01" required>
+              </label>
+              <label>
+                Current price
+                <input name="currentPrice" type="number" min="0.01" step="0.01" required>
+              </label>
+              <label>
+                Market price
+                <input name="marketPrice" type="number" min="0.01" step="0.01" required>
+              </label>
+              <label>
+                Quantity
+                <input name="quantity" type="number" min="0" step="1" required>
+              </label>
+              <label>
+                Minimum margin
+                <input name="minMargin" type="number" min="0" max="2" step="0.01" value="0.15" required>
+              </label>
+              <label>
+                Manufacturing date
+                <input name="manufacturingDate" type="date" required>
+              </label>
+              <label>
+                Expiry or best-before date
+                <input name="expiryDate" type="date">
+              </label>
+              <label class="wide">
+                Storage note
+                <textarea name="storageNote" maxlength="300" placeholder="Cold chain, shelf location, batch note"></textarea>
+              </label>
+              <fieldset class="competitor-fieldset wide">
+                <legend>Competitor benchmarks</legend>
+                <div class="competitor-grid">
+                  <input name="competitorName1" placeholder="Company">
+                  <input name="competitorPrice1" type="number" min="0.01" step="0.01" placeholder="Price">
+                  <input name="competitorName2" placeholder="Company">
+                  <input name="competitorPrice2" type="number" min="0.01" step="0.01" placeholder="Price">
+                  <input name="competitorName3" placeholder="Company">
+                  <input name="competitorPrice3" type="number" min="0.01" step="0.01" placeholder="Price">
+                </div>
+              </fieldset>
+              <button type="submit" class="primary-action wide">Add item and calculate price</button>
+            </form>
+
+            <section class="panel type-guide">
+              <div class="panel-heading">
+                <h3>Goods guide</h3>
+                <span>Research-backed defaults</span>
+              </div>
+              <div id="goodsTypeGuide" class="guide-list"></div>
+            </section>
+          </div>
+
+          <section class="panel goods-results">
+            <div class="panel-heading">
+              <h3>Pricing recommendations</h3>
+              <span id="goodsCount">0 goods</span>
+            </div>
+            <div class="goods-card-grid" id="goodsCards"></div>
+          </section>
+
+          <form class="panel competitor-update" id="competitorForm">
+            <div class="panel-heading">
+              <h3>Add competitor price</h3>
+              <span>Update market comparison</span>
+            </div>
+            <label>
+              Goods
+              <select name="goodsId" id="competitorGoodsSelect" required></select>
+            </label>
+            <label>
+              Company
+              <input name="companyName" maxlength="80" required>
+            </label>
+            <label>
+              Price
+              <input name="price" type="number" min="0.01" step="0.01" required>
+            </label>
+            <button class="primary-action" type="submit">Add benchmark</button>
+          </form>
+        </section>
+
+        <section class="view" id="productsView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SKU intelligence</p>
+              <h2>Product Decisions</h2>
+            </div>
+          </div>
+          <div class="product-layout">
+            <div class="product-grid" id="productGrid"></div>
+            <section class="panel decision-detail">
+              <div class="panel-heading">
+                <h3 id="selectedProductTitle">Select a SKU</h3>
+                <span id="selectedProductMeta">Price curve</span>
+              </div>
+              <canvas id="priceCurveChart" height="260"></canvas>
+              <p class="explanation" id="decisionExplanation"></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="scenarioView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">What-if analysis</p>
+              <h2>Scenario Lab</h2>
+            </div>
+          </div>
+          <div class="scenario-layout">
+            <form class="panel scenario-form" id="scenarioForm">
+              <label>
+                Scenario name
+                <input name="scenarioName" value="Competitive demand shock" maxlength="80">
+              </label>
+              <label>
+                Demand shift
+                <input name="demandShiftPct" type="range" min="-40" max="40" step="1" value="8">
+                <output data-output="demandShiftPct">8%</output>
+              </label>
+              <label>
+                Competitor aggression
+                <input name="competitorAggression" type="range" min="0" max="1" step="0.05" value="0.35">
+                <output data-output="competitorAggression">35%</output>
+              </label>
+              <label>
+                Capacity stress
+                <input name="capacityStress" type="range" min="0.55" max="1.25" step="0.05" value="0.9">
+                <output data-output="capacityStress">90%</output>
+              </label>
+              <label>
+                Margin floor
+                <input name="marginFloor" type="range" min="0.05" max="0.75" step="0.01" value="0.25">
+                <output data-output="marginFloor">25%</output>
+              </label>
+              <button type="submit" class="primary-action">Run simulation</button>
+            </form>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Scenario Result</h3>
+                <span id="scenarioMeta">Awaiting run</span>
+              </div>
+              <div class="scenario-summary" id="scenarioSummary"></div>
+              <div class="table-wrap compact">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Price</th>
+                      <th>Qty</th>
+                      <th>Profit</th>
+                      <th>Risk</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scenarioRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="feedbackView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Adaptive learning</p>
+              <h2>Feedback Loop</h2>
+            </div>
+          </div>
+          <form class="panel feedback-form" id="feedbackForm">
+            <label>
+              Product
+              <select name="productId" id="feedbackProduct"></select>
+            </label>
+            <label>
+              Observed price
+              <input name="observedPrice" type="number" min="0.01" step="0.01" required>
+            </label>
+            <label>
+              Units sold
+              <input name="observedUnits" type="number" min="0" step="1" required>
+            </label>
+            <label>
+              Competitor price
+              <input name="competitorPrice" type="number" min="0.01" step="0.01" required>
+            </label>
+            <label class="wide">
+              Notes
+              <textarea name="notes" maxlength="500"></textarea>
+            </label>
+            <button type="submit" class="primary-action">Record market signal</button>
+          </form>
+        </section>
+
+        <section class="view" id="auditView">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Governance</p>
+              <h2>Audit Trail</h2>
+            </div>
+            <button class="ghost-action" id="loadAuditButton" type="button">Load events</button>
+          </div>
+          <section class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Actor</th>
+                    <th>Event</th>
+                    <th>IP</th>
+                    <th>Metadata</th>
+                  </tr>
+                </thead>
+                <tbody id="auditRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
